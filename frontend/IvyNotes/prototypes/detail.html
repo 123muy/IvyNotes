@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>春藤笔记 - 笔记详情</title>
+    <style>
+        /* ==========================================
+           春藤双拼配色 · 绿粉相得益彰
+           薄荷绿为主调，樱花粉恰到好处地点缀
+           移除评论区左侧粉边，保持干净清爽
+           ========================================== */
+        :root { 
+            --bg-color: #F9FBF9;           /* 背景：微绿柔光白 */
+            --card-bg: #FFFFFF;
+            --primary-green: #52C4A0;      /* 主色：清新薄荷绿 */
+            --green-light: #7ED4B8;         /* 浅绿辅助 */
+            --accent-pink: #FFB7B2;         /* 点缀色：温柔樱花粉 */
+            --pink-deep: #F5A098;           /* 深粉用于标签/悬浮 */
+            --text-main: #3D4A5C;           /* 深绿灰主文字 */
+            --text-sub: #9AA5B4;            /* 柔和绿灰辅助文字 */
+            --shadow: 0 4px 18px rgba(82, 196, 160, 0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: -apple-system, "PingFang SC", sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-main); 
+            line-height: 1.6; 
+            padding-bottom: 80px; 
+        }
+
+        /* 顶部导航栏 — 绿调为主，粉色点缀 */
+        .top-bar { 
+            display: flex; align-items: center; padding: 15px 20px; 
+            background: rgba(255, 255, 255, 0.92); 
+            backdrop-filter: blur(10px); 
+            position: sticky; top: 0; z-index: 10;
+            border-bottom: 1px solid rgba(82, 196, 160, 0.18);
+        }
+        .btn-back { 
+            background: none; border: none; font-size: 15px; cursor: pointer; 
+            color: var(--primary-green); font-weight: 500; margin-right: 10px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+        .btn-back:active { background: rgba(82, 196, 160, 0.1); }
+        .top-title { font-size: 16px; font-weight: 600; color: var(--text-main); }
+
+        /* 笔记卡片 */
+        .content-card { 
+            margin: 10px 16px 20px; padding: 24px 20px; 
+            background: var(--card-bg); border-radius: 24px; 
+            box-shadow: var(--shadow); 
+            border: 1px solid rgba(82, 196, 160, 0.08);
+        }
+        .note-title { font-size: 22px; font-weight: 700; margin-bottom: 12px; color: var(--text-main); }
+        .note-meta { font-size: 12px; color: var(--text-sub); margin-bottom: 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        
+        /* 标签 — 绿色和粉色各有分工 */
+        .tag { 
+            display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 11px; 
+            background: rgba(82, 196, 160, 0.12); color: var(--primary-green); font-weight: 500;
+        }
+        .tag.pink { 
+            background: rgba(255, 183, 178, 0.2); 
+            color: var(--pink-deep); 
+        }
+        
+        .note-body { font-size: 15px; line-height: 1.9; color: #3D4A5C; }
+
+        /* 评论区 — 无左侧粉边，干净清爽 */
+        .comment-section { padding: 0 20px; margin-top: 10px; }
+        .section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; }
+        .section-title { font-size: 16px; font-weight: 700; color: var(--text-main); }
+        .comment-count { 
+            font-size: 12px; 
+            background: rgba(255, 183, 178, 0.2); 
+            color: var(--pink-deep); 
+            padding: 2px 10px; 
+            border-radius: 20px; 
+            font-weight: 500;
+        }
+        .comment-card { 
+            background: var(--card-bg); 
+            border-radius: 18px; 
+            padding: 14px; 
+            margin-bottom: 10px; 
+            box-shadow: var(--shadow);
+            /* 移除了左侧粉色边框 */
+        }
+        .comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .comment-user { font-size: 14px; font-weight: 600; color: var(--primary-green); }
+        .comment-time { font-size: 11px; color: var(--text-sub); }
+        .comment-text { font-size: 14px; color: var(--text-main); }
+        .at-tag { color: var(--primary-green); font-weight: 500; }
+
+        /* 底部输入栏 — 纯色设计，绿粉协调 */
+        .bottom-input-bar { 
+            position: fixed; bottom: 0; left: 0; right: 0; height: 65px; 
+            background: rgba(255, 255, 255, 0.96); 
+            backdrop-filter: blur(10px); 
+            border-top: 1px solid rgba(82, 196, 160, 0.12); 
+            display: flex; 
+            align-items: center; 
+            padding: 0 16px; 
+            gap: 10px; 
+            padding-bottom: env(safe-area-inset-bottom); 
+            z-index: 20; 
+        }
+        .input-wrapper { flex: 1; }
+        .comment-input { 
+            width: 100%; height: 42px; border: 1px solid rgba(82, 196, 160, 0.25); 
+            border-radius: 24px; background: #FFFFFF; padding: 0 18px; 
+            font-size: 14px; outline: none; transition: all 0.2s;
+        }
+        .comment-input:focus { border-color: var(--primary-green); box-shadow: 0 0 0 2px rgba(82, 196, 160, 0.1); }
+        
+        /* 发送按钮 — 薄荷绿纯色 */
+        .send-btn { 
+            width: 42px; height: 42px; border-radius: 24px; border: none; 
+            background: var(--primary-green); 
+            color: #fff; font-size: 16px; cursor: pointer; 
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .send-btn:active { transform: scale(0.94); background: var(--green-light); }
+
+        /* 悬浮评论气泡 — 粉色为主，绿色为辅（相得益彰） */
+        .float-bubble { 
+            position: fixed; right: 20px; bottom: 100px; 
+            background: var(--accent-pink); 
+            color: var(--text-main); 
+            padding: 10px 18px; 
+            border-radius: 40px; 
+            font-size: 13px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            z-index: 15; 
+            box-shadow: 0 6px 18px rgba(255, 183, 178, 0.35); 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            transition: all 0.3s ease; 
+            opacity: 0; 
+            transform: translateY(20px); 
+            border: none;
+        }
+        .float-bubble.show { opacity: 1; transform: translateY(0); }
+        .bubble-badge { 
+            background: white; 
+            color: var(--pink-deep); 
+            font-size: 11px; 
+            padding: 2px 8px; 
+            border-radius: 20px; 
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <button class="btn-back" onclick="history.back()">← 返回</button>
+        <span class="top-title">笔记详情</span>
+    </div>
+
+    <div class="content-card">
+        <div class="note-title">前端实战：高颜值随身便签</div>
+        <div class="note-meta">
+            <span>张三同学</span><span>·</span><span>2小时前</span>
+            <span class="tag">#学习笔记</span>
+            <span class="tag pink">#前端实战</span>
+        </div>
+        <div class="note-body">
+            今天尝试了极简主义的设计哲学，减少无关元素，让用户注意力完全集中在书写这一核心任务上。使用了 Flexbox 布局配合柔和的渐变阴影，整体视觉体验非常棒！<br><br>
+            下一步计划加入本地数据持久化功能。在这个快节奏的时代，我们需要一种能够让人静下心来的工具。这不仅仅是一个编辑器，更是一种生活方式的表达。<br><br>
+            在设计过程中，我特别注意了色彩心理学的应用。浅蓝底色能够有效降低长时间阅读带来的视觉疲劳，而靛蓝色的主色调则能激发创造力与专注力。希望这个小小的工具，能成为你学习路上的得力助手。
+        </div>
+    </div>
+
+    <div class="comment-section" id="commentAnchor">
+        <div class="section-header">
+            <span class="section-title">💬 精彩讨论</span>
+            <span class="comment-count" id="countBadge">3条</span>
+        </div>
+        <div class="comment-card">
+            <div class="comment-header"><span class="comment-user">李四</span><span class="comment-time">1小时前</span></div>
+            <div class="comment-text"><span class="at-tag">@张三同学</span> 排版太舒服了！请问背景色用的什么色值呀？</div>
+        </div>
+        <div class="comment-card">
+            <div class="comment-header"><span class="comment-user">张三同学</span><span class="comment-time">45分钟前</span></div>
+            <div class="comment-text"><span class="at-tag">@李四</span> 谢谢夸奖！背景是 #F4F7FE，护眼不刺眼哦 ✨</div>
+        </div>
+        <div class="comment-card">
+            <div class="comment-header"><span class="comment-user">赵五</span><span class="comment-time">20分钟前</span></div>
+            <div class="comment-text">已收藏，正好期末复习用得上！</div>
+        </div>
+    </div>
+
+    <div class="float-bubble" id="floatBubble" onclick="scrollToComments()">
+        💬 看评论 <span class="bubble-badge" id="bubbleCount">3</span>
+    </div>
+
+    <div class="bottom-input-bar">
+        <div class="input-wrapper">
+            <input type="text" class="comment-input" id="commentInput" placeholder="写下你的评论... 输入 @ 可提醒他人">
+        </div>
+        <button class="send-btn" onclick="sendComment()">✎</button>
+    </div>
+
+    <script>
+        const input = document.getElementById('commentInput');
+        const floatBubble = document.getElementById('floatBubble');
+        let commentCount = 3;
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) floatBubble.classList.add('show');
+            else floatBubble.classList.remove('show');
+        });
+
+        function scrollToComments() {
+            document.getElementById('commentAnchor').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function sendComment() {
+            const text = input.value.trim();
+            if (!text) return;
+            commentCount++;
+            const highlightedText = text.replace(/@(\S+)/g, '<span class="at-tag">@$1</span>');
+            const commentHTML = `
+                <div class="comment-card">
+                    <div class="comment-header"><span class="comment-user">我</span><span class="comment-time">刚刚</span></div>
+                    <div class="comment-text">${highlightedText}</div>
+                </div>
+            `;
+            document.querySelector('.comment-section').insertAdjacentHTML('beforeend', commentHTML);
+            document.getElementById('countBadge').innerText = `${commentCount}条`;
+            document.getElementById('bubbleCount').innerText = commentCount;
+            input.value = '';
+        }
+    </script>
+</body>
+</html>

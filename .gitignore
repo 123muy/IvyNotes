@@ -1,0 +1,118 @@
+# ========================================
+# 系统文件
+# ========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========================================
+# 编辑器 / IDE 配置
+# ========================================
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+.settings/
+.classpath
+.project
+.factorypath
+.sts4-cache/
+
+# ========================================
+# 日志文件
+# ========================================
+*.log
+logs/
+*.log.gz
+
+# ========================================
+# 环境变量 / 密钥（绝对不能上传！）
+# ========================================
+.env
+.env.local
+.env.*.local
+application-dev.yml
+application-prod.yml
+*.pem
+*.key
+*.crt
+
+# ========================================
+# SpringBoot 后端 (Java / Maven / Gradle)
+# ========================================
+
+# 编译输出
+target/
+*.class
+
+# Maven
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+.gradle/
+build/
+gradle-app.setting
+!gradle-wrapper.jar
+.gradletasknamecache
+
+# SpringBoot 启动生成的临时文件
+*.pid
+*.lock
+
+# ========================================
+# Vue 前端 (Node.js / npm / yarn)
+# ========================================
+
+# 依赖包（体积巨大）
+node_modules/
+
+# 构建输出
+dist/
+dist-ssr/
+build/
+out/
+
+# 缓存
+.cache/
+.parcel-cache/
+.nuxt/
+.next/
+
+# 日志
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# 包管理器锁文件（选择一种，推荐上传 package-lock.json）
+# package-lock.json  # 如果想保留可以注释掉这一行
+# yarn.lock          # 如果想保留可以注释掉这一行
+# pnpm-lock.yaml     # 如果想保留可以注释掉这一行
+
+# 本地环境变量
+.env.local
+.env.*.local
+
+# 测试覆盖率
+coverage/
+.nyc_output/
+
+# ========================================
+# 其他临时文件
+# ========================================
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~

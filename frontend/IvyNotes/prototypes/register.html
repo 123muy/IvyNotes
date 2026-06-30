@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>拾光笔记 - 注册</title>
+    <style>
+        /* 【全新配色】春日薄荷双拼 */
+        :root { 
+            --primary-color: #52C4A0;       /* 主色：清新的薄荷绿 */
+            --accent-color: #FFB7B2;        /* 辅色：温柔的樱花粉 */
+            --text-main: #3D4A5C;           /* 主文本：深灰蓝 */
+            --text-sub: #9AA5B4;            /* 辅助文本：柔和灰 */
+            --bg-color: #F9FBF9;            /* 全局背景：微泛绿意的奶油白 */
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, "PingFang SC", sans-serif; 
+            background: var(--bg-color); 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 20px; 
+        }
+        
+        .logo { 
+            font-size: 28px; 
+            font-weight: 700; 
+            color: var(--primary-color); 
+            margin-bottom: 40px; 
+            letter-spacing: 1px;
+        }
+        
+        .form-group { width: 100%; max-width: 340px; margin-bottom: 14px; }
+        
+        input { 
+            width: 100%; 
+            height: 48px; 
+            border: none; 
+            border-radius: 12px; 
+            padding: 0 16px; 
+            font-size: 14px; 
+            background: #fff; 
+            color: var(--text-main);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03); 
+            outline: none; 
+            transition: all 0.2s;
+        }
+        input:focus {
+            /* 聚焦时带有主题绿色的微弱外发光 */
+            box-shadow: 0 0 0 2px rgba(82, 196, 160, 0.2); 
+        }
+        
+        .code-row { display: flex; gap: 10px; }
+        .code-row input { flex: 1; }
+        
+        .code-btn { 
+            width: 110px; 
+            height: 48px; 
+            border: none; 
+            border-radius: 12px; 
+            /* 使用粉色作为次要按钮的背景，形成双拼呼应 */
+            background: rgba(255, 183, 178, 0.25); 
+            color: #E07A73; /* 稍深的粉色文字保证可读性 */
+            font-size: 13px; 
+            font-weight: 500;
+            cursor: pointer; 
+            white-space: nowrap;
+            transition: opacity 0.2s;
+        }
+        .code-btn:active { opacity: 0.8; }
+        
+        .btn { 
+            width: 100%; 
+            max-width: 340px; 
+            height: 50px; 
+            border: none; 
+            border-radius: 12px; 
+            /* 核心操作按钮使用薄荷绿纯色，保持克制与专业 */
+            background: var(--primary-color); 
+            color: #fff; 
+            font-size: 16px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            margin-top: 15px; 
+            box-shadow: 0 4px 12px rgba(82, 196, 160, 0.3); 
+            transition: transform 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        
+        .link { 
+            margin-top: 25px; 
+            font-size: 13px; 
+            color: var(--text-sub); 
+        }
+        .link a { 
+            color: var(--primary-color); 
+            text-decoration: none; 
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="logo">加入春藤 🌿</div>
+    
+    <div class="form-group"><input type="text" placeholder="真实姓名"></div>
+    <div class="form-group"><input type="text" placeholder="学号 / 手机号"></div>
+    <div class="form-group code-row">
+        <input type="text" placeholder="邮箱验证码">
+        <button class="code-btn" onclick="this.innerText='已发送(60s)'">获取验证码</button>
+    </div>
+    <div class="form-group"><input type="password" placeholder="设置密码"></div>
+    <div class="form-group"><input type="password" placeholder="确认密码"></div>
+    
+    <button class="btn" onclick="alert('注册成功！')">注 册</button>
+    <div class="link">已有账号？<a href="login.html">返回登录</a></div>
+</body>
+</html>

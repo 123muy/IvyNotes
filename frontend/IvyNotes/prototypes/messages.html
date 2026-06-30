@@ -1,0 +1,301 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>春藤笔记 - 消息</title>
+    <style>
+        /* ================= 春藤配色：薄荷绿主导 + 樱花粉点缀（无渐变） ================= */
+        :root { 
+            --bg-color: #F9FBF9;           /* 背景：微绿柔光白 */
+            --card-bg: #FFFFFF;        
+            --primary-green: #52C4A0;      /* 主色：薄荷绿 */
+            --green-light: #7ED4B8;
+            --accent-pink: #FFB7B2;         /* 辅色：樱花粉 */
+            --pink-deep: #F5A098;
+            --text-main: #3D4A5C;      
+            --text-sub: #9AA5B4;       
+            --shadow: 0 2px 12px rgba(82, 196, 160, 0.08); 
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            font-family: -apple-system, "PingFang SC", sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-main); 
+            line-height: 1.5; 
+            padding-bottom: 90px;
+        }
+
+        /* ================= 顶部 Header ================= */
+        .header { 
+            padding: 20px 20px 10px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .header h1 { 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: var(--primary-green);
+        }
+        
+        /* ================= Tabs 切换 ================= */
+        .tabs-container { 
+            display: flex; 
+            gap: 24px; 
+            padding: 0 20px; 
+            margin-bottom: 16px; 
+            border-bottom: 1px solid rgba(82, 196, 160, 0.15); 
+        }
+        .tab-item { 
+            font-size: 15px; 
+            color: var(--text-sub); 
+            padding-bottom: 10px; 
+            cursor: pointer; 
+            position: relative; 
+            transition: all 0.2s; 
+        }
+        .tab-item.active { 
+            color: var(--primary-green); 
+            font-weight: 600; 
+        }
+        .tab-item.active::after { 
+            content: ''; 
+            position: absolute; 
+            bottom: -1px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 24px; 
+            height: 3px; 
+            background: var(--primary-green); 
+            border-radius: 2px; 
+        }
+
+        /* ================= 消息列表卡片 ================= */
+        .msg-list { 
+            padding: 0 16px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+        }
+        .msg-card { 
+            background: var(--card-bg); 
+            border-radius: 18px; 
+            padding: 16px; 
+            box-shadow: var(--shadow); 
+            display: flex; 
+            gap: 12px; 
+            align-items: flex-start; 
+            transition: transform 0.2s;
+            border: 1px solid rgba(82, 196, 160, 0.06);
+        }
+        .msg-card:active { transform: scale(0.98); }
+        
+        .avatar { 
+            width: 44px; 
+            height: 44px; 
+            border-radius: 50%; 
+            background: var(--primary-green); 
+            flex-shrink: 0; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .avatar.pink-bg { background: var(--accent-pink); color: var(--text-main); }
+        .avatar.gray-bg { background: #D4DED9; color: var(--text-sub); }
+        
+        .msg-content { flex: 1; min-width: 0; }
+        .msg-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: baseline; 
+            margin-bottom: 6px; 
+        }
+        .msg-user { 
+            font-size: 14px; 
+            font-weight: 600; 
+            color: var(--primary-green); 
+        }
+        .msg-time { 
+            font-size: 11px; 
+            color: var(--text-sub); 
+        }
+        .msg-text { 
+            font-size: 13px; 
+            color: var(--text-main); 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+        }
+        
+        /* 引用/来源笔记预览 */
+        .msg-source { 
+            margin-top: 10px; 
+            padding: 8px 12px; 
+            background: rgba(82, 196, 160, 0.06); 
+            border-radius: 12px; 
+            font-size: 12px; 
+            color: var(--text-sub); 
+            display: flex; 
+            align-items: center; 
+            gap: 6px;
+        }
+        .at-tag { 
+            color: var(--primary-green); 
+            font-weight: 500; 
+        }
+
+        /* Tab 面板切换动画 */
+        .tab-pane { display: none; }
+        .tab-pane.active { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            animation: fadeIn 0.25s ease; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(4px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* ================= 底部导航栏 ================= */
+        .bottom-nav { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            right: 0; 
+            height: 70px; 
+            background: rgba(255, 255, 255, 0.96); 
+            backdrop-filter: blur(10px); 
+            display: flex; 
+            justify-content: space-around; 
+            align-items: center; 
+            border-top: 1px solid rgba(82, 196, 160, 0.1); 
+            padding-bottom: env(safe-area-inset-bottom); 
+            z-index: 20; 
+        }
+        .nav-item { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 3px; 
+            font-size: 10px; 
+            color: var(--text-sub); 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            position: relative;
+        }
+        .nav-item svg { width: 22px; height: 22px; fill: currentColor; }
+        .nav-item.active { 
+            color: var(--primary-green); 
+            transform: translateY(-2px); 
+        }
+        .msg-dot { 
+            position: absolute; 
+            top: -2px; 
+            right: -6px; 
+            width: 8px; 
+            height: 8px; 
+            background: var(--pink-deep); 
+            border-radius: 50%; 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部标题 -->
+    <div class="header">
+        <h1>💬 消息中心</h1>
+    </div>
+
+    <!-- 标签切换区 -->
+    <div class="tabs-container">
+        <div class="tab-item active" onclick="switchTab('interactions', this)">互动消息</div>
+        <div class="tab-item" onclick="switchTab('my-footprints', this)">我的足迹</div>
+    </div>
+
+    <!-- 面板1: 互动消息（别人对我的操作） -->
+    <div class="msg-list tab-pane active" id="interactions">
+        <div class="msg-card" onclick="location.href='detail.html'">
+            <div class="avatar">李</div>
+            <div class="msg-content">
+                <div class="msg-header">
+                    <span class="msg-user">李四</span>
+                    <span class="msg-time">10分钟前</span>
+                </div>
+                <div class="msg-text">排版太舒服了！请问背景色用的什么色值呀？</div>
+                <div class="msg-source">📝 在我的笔记《前端实战：高颜值随身便签》下评论</div>
+            </div>
+        </div>
+        <div class="msg-card" onclick="location.href='detail.html'">
+            <div class="avatar pink-bg">赵</div>
+            <div class="msg-content">
+                <div class="msg-header">
+                    <span class="msg-user">赵五</span>
+                    <span class="msg-time">2小时前</span>
+                </div>
+                <div class="msg-text"><span class="at-tag">@我</span> 谢谢分享，期末复习正好用得上！</div>
+                <div class="msg-source">💬 在王老师的《四级作文句型》下回复了你</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 面板2: 我的足迹（我对别人的操作） -->
+    <div class="msg-list tab-pane" id="my-footprints">
+        <div class="msg-card" onclick="location.href='detail.html'">
+            <div class="avatar gray-bg">我</div>
+            <div class="msg-content">
+                <div class="msg-header">
+                    <span class="msg-user" style="color:var(--text-main)">我</span>
+                    <span class="msg-time">昨天 22:30</span>
+                </div>
+                <div class="msg-text">已收藏，干货满满！<span class="at-tag">@李老师</span></div>
+                <div class="msg-source">📝 在李老师《高数期末大纲》下评论</div>
+            </div>
+        </div>
+        <div class="msg-card" onclick="location.href='detail.html'">
+            <div class="avatar gray-bg">我</div>
+            <div class="msg-content">
+                <div class="msg-header">
+                    <span class="msg-user" style="color:var(--text-main)">我</span>
+                    <span class="msg-time">3天前</span>
+                </div>
+                <div class="msg-text"><span class="at-tag">@张三同学</span> 确实是这个色值，护眼效果很好~</div>
+                <div class="msg-source">💬 在《前端实战：高颜值随身便签》下回复</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="location.href='index.html'">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>首页</span>
+        </div>
+        <div class="nav-item" onclick="location.href='notes.html'">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            <span>笔记</span>
+        </div>
+        <div class="nav-item active" onclick="location.href='messages.html'">
+            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4H20c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14h-4v-2h4v2zm0-4h-8v-2h8v2zm0-4h-8V7h8v2z"/></svg>
+            <span>消息</span>
+        </div>
+        <div class="nav-item" onclick="location.href='profile.html'">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            <span>我的</span>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+    </script>
+</body>
+</html>

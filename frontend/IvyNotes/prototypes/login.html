@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>春藤笔记 · 登录</title>
+    <style>
+        /* ==========================================
+           春日薄荷双拼配色 | 绿色主导 + 粉色点缀
+           与注册页面完全统一
+           ========================================== */
+        :root { 
+            --primary-color: #52C4A0;       /* 主色：清新的薄荷绿 (主导) */
+            --accent-color: #FFB7B2;        /* 辅色：温柔的樱花粉 (点缀) */
+            --accent-deep: #F5A098;         /* 深粉用于交互点缀 */
+            --text-main: #3D4A5C;           /* 主文本：深灰蓝 */
+            --text-sub: #9AA5B4;            /* 辅助文本：柔和灰 */
+            --bg-color: #F9FBF9;            /* 全局背景：微泛绿意的奶油白 */
+            --card-white: #FFFFFF;           /* 纯白卡片背景 */
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, "PingFang SC", "Segoe UI", Roboto, Helvetica, sans-serif;
+            background: var(--bg-color);
+            min-height: 100vh;
+            color: var(--text-main);
+            overflow-x: hidden;     /* 防止动画时横向滚动条 */
+        }
+        
+        /* ==========================================
+           1. 开场动画层 (Splash Screen)
+           动画效果完全保留，增加粉色光晕点缀
+           ========================================== */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeOutSplash 0.6s ease-in-out 2.4s forwards;
+        }
+        
+        /* 背景装饰光晕 — 绿粉双拼氛围感 */
+        .splash-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.5;
+            animation: pulseGlow 2s infinite alternate;
+        }
+        .glow-green {
+            width: 200px;
+            height: 200px;
+            background: var(--primary-color);
+            top: 30%;
+            left: 20%;
+        }
+        .glow-pink {
+            width: 180px;
+            height: 180px;
+            background: var(--accent-color);
+            bottom: 30%;
+            right: 20%;
+            animation-delay: 1s;
+        }
+        
+        /* Logo 与 副标题 入场动画 */
+        .splash-logo {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--primary-color);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: revealLogo 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s forwards;
+            z-index: 1001;
+        }
+        .splash-sub {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-top: 10px;
+            letter-spacing: 4px;
+            opacity: 0;
+            animation: revealLogo 1s ease 0.8s forwards;
+            z-index: 1001;
+        }
+        
+        @keyframes revealLogo {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulseGlow {
+            from {
+                transform: scale(1);
+                opacity: 0.4;
+            }
+            to {
+                transform: scale(1.2);
+                opacity: 0.6;
+            }
+        }
+        
+        @keyframes fadeOutSplash {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+        
+        /* ==========================================
+           2. 登录界面主体 (绿色主导 + 粉色点缀)
+           延续注册页面的控件细节，增加粉色交互元素
+           ========================================== */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        /* 登录头部 (薄荷绿主导，粉色点缀装饰线) */
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .login-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+        
+        /* 粉色点缀：小花瓣装饰 */
+        .login-header::before,
+        .login-header::after {
+            content: "✦";
+            font-size: 12px;
+            color: var(--accent-color);
+            position: absolute;
+            opacity: 0.6;
+            top: 10px;
+        }
+        .login-header::before {
+            left: -20px;
+        }
+        .login-header::after {
+            right: -20px;
+        }
+        
+        .login-header p {
+            font-size: 14px;
+            color: var(--text-sub);
+            font-weight: 400;
+        }
+        
+        /* 表单组结构与注册页一致 max-width: 340px */
+        .form-group {
+            width: 100%;
+            max-width: 340px;
+            margin-bottom: 16px;
+        }
+        
+        /* 输入框样式：与注册页保持统一 */
+        input {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 12px;
+            padding: 0 16px;
+            font-size: 14px;
+            background: var(--card-white);
+            color: var(--text-main);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            outline: none;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        
+        input:focus {
+            box-shadow: 0 0 0 2px rgba(82, 196, 160, 0.2);
+            border-color: rgba(82, 196, 160, 0.3);
+        }
+        
+        /* 粉色点缀：输入框占位符用粉色微光效果（柔和点缀） */
+        input::placeholder {
+            color: #C5CED9;
+            transition: color 0.2s;
+        }
+        
+        input:focus::placeholder {
+            color: var(--accent-color);
+            opacity: 0.7;
+        }
+        
+        /* 登录按钮 — 薄荷绿纯色主导，但hover时增加粉色光泽，体现双拼感 */
+        .btn-login {
+            width: 100%;
+            max-width: 340px;
+            height: 50px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary-color);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 12px rgba(82, 196, 160, 0.3);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 粉色点缀：按钮悬停时出现柔和的粉色光晕 (保持绿色为主但增加粉色气息) */
+        .btn-login:hover {
+            background: #45B893;
+            box-shadow: 0 6px 18px rgba(82, 196, 160, 0.4), 0 0 0 2px rgba(255, 183, 178, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .btn-login:active {
+            transform: scale(0.98);
+            background: var(--primary-color);
+        }
+        
+        /* 底部链接区域 — 绿色为主，粉色用于悬浮点缀，与注册页呼应 */
+        .login-links {
+            margin-top: 28px;
+            font-size: 13px;
+            color: var(--text-sub);
+            display: flex;
+            gap: 32px;
+            justify-content: center;
+            align-items: baseline;
+        }
+        
+        .login-links a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            position: relative;
+            padding-bottom: 2px;
+        }
+        
+        /* 粉色点缀：链接下划线及悬浮时呈现粉色 */
+        .login-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-color);
+            transition: width 0.25s ease;
+            border-radius: 2px;
+        }
+        
+        .login-links a:hover {
+            color: var(--accent-deep);
+        }
+        
+        .login-links a:hover::after {
+            width: 100%;
+        }
+        
+        /* 新增粉色装饰元素: 登录卡片底部的樱花小点 (点缀增强双拼视觉) */
+        .login-footer-decor {
+            margin-top: 32px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .dot-pink {
+            width: 4px;
+            height: 4px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+        
+        .dot-green {
+            width: 4px;
+            height: 4px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+        
+        .login-footer-decor span {
+            font-size: 10px;
+            color: var(--text-sub);
+            letter-spacing: 1px;
+        }
+        
+        /* 增加可选的小樱花icon点缀 (提升粉色存在感) */
+        .pink-flower-icon {
+            display: inline-block;
+            font-size: 12px;
+            margin: 0 4px;
+            filter: drop-shadow(0 1px 2px rgba(255, 183, 178, 0.3));
+        }
+        
+        /* 与注册页保持一致 手机端适配 */
+        @media (max-width: 480px) {
+            input, .btn-login {
+                font-size: 15px;
+            }
+            .login-header h1 {
+                font-size: 26px;
+            }
+            .login-header::before,
+            .login-header::after {
+                display: none;
+            }
+            .login-links {
+                gap: 24px;
+            }
+        }
+        
+        /* 辅助动画不干扰，保证开场层体验完整 */
+        @media (prefers-reduced-motion: reduce) {
+            .splash-screen {
+                animation: none;
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+        
+        /* 额外粉色点缀: 账户输入框前缀意念樱花(纯装饰无功能, 增加双拼记忆点) */
+        .form-group {
+            position: relative;
+        }
+        
+        /* 不增加功能干扰, 仅在装饰上让粉色与绿色交叠 */
+        .form-group:first-of-type input {
+            background-image: linear-gradient(145deg, #fff, #FEFCF8);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 开场动画层 (动画完全保留，粉色光晕已经包含绿色+粉色光晕) -->
+    <div class="splash-screen">
+        <div class="splash-glow glow-green"></div>
+        <div class="splash-glow glow-pink"></div>
+        <div class="splash-logo">春藤 🌿</div>
+        <div class="splash-sub">记录向上的力量</div>
+    </div>
+
+    <!-- 登录主体内容 — 绿色主导，粉色细节遍布 -->
+    <div class="login-container">
+        <div class="login-header">
+            <h1>欢迎回来 <span class="pink-flower-icon">🌸</span></h1>
+            <p>继续你的春藤学习笔记之旅</p>
+        </div>
+
+        <!-- 手机号 / 学号 输入框 -->
+        <div class="form-group">
+            <input type="text" placeholder="手机号 / 学号" id="usernameInput">
+        </div>
+        <!-- 密码输入框 -->
+        <div class="form-group">
+            <input type="password" placeholder="密码" id="passwordInput">
+        </div>
+        
+        <!-- 薄荷绿主按钮，悬停融合粉色调 -->
+        <button class="btn-login" id="loginBtn">登 录</button>
+        
+        <!-- 底部链接区: 绿色主导，粉色悬浮下划线点缀 -->
+        <div class="login-links">
+            <a href="register.html" id="registerLink">新用户注册</a>
+            <a href="#" id="forgotPwdLink">忘记密码?</a>
+        </div>
+        
+        <!-- 粉色点缀装饰物：绿粉小圆点序列 (强化双拼视觉) -->
+        <div class="login-footer-decor">
+            <div class="dot-pink"></div>
+            <div class="dot-green"></div>
+            <div class="dot-pink"></div>
+            <span>春藤·拾光</span>
+            <div class="dot-green"></div>
+            <div class="dot-pink"></div>
+            <div class="dot-green"></div>
+        </div>
+    </div>
+
+    <script>
+        // 轻量级登录交互（完全参照注册页风格，无额外动画改动，保持项目一致）
+        (function() {
+            const loginButton = document.getElementById('loginBtn');
+            const usernameField = document.getElementById('usernameInput');
+            const passwordField = document.getElementById('passwordInput');
+            
+            // 模拟登录校验（保留原有友好提示风格 + 粉色绿色融合的点睛文案）
+            if (loginButton) {
+                loginButton.addEventListener('click', function(e) {
+                    const username = usernameField ? usernameField.value.trim() : '';
+                    const password = passwordField ? passwordField.value : '';
+                    
+                    if (!username) {
+                        alert('🌸 请填写手机号/学号 ～');
+                        return;
+                    }
+                    if (!password) {
+                        alert('🌿 请输入密码，继续春藤之旅');
+                        return;
+                    }
+                    // 登录成功提示语融入绿色粉色氛围
+                    alert('✓ 登录成功！欢迎回到春藤笔记 · 愿你的笔记繁花似锦');
+                    // 实际场景中可跳转: window.location.href = "dashboard.html";
+                });
+            }
+            
+            // 忘记密码逻辑，粉色轻盈反馈
+            const forgotLink = document.getElementById('forgotPwdLink');
+            if (forgotLink) {
+                forgotLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    alert('🌸 重置链接已发送至您的绑定手机/邮箱，请查收后重设密码～');
+                });
+            }
+            
+            // 新用户注册链接保持跳转 register.html (与设计体系完全贴合)
+            const regLink = document.getElementById('registerLink');
+            if (regLink && regLink.getAttribute('href') === 'register.html') {
+                // 保留默认跳转即可，不破坏任何行为，确保路由正确
+                regLink.addEventListener('click', function(e) {
+                    // 不做额外阻止，让浏览器自然跳转至注册页面。
+                    // 注册页面已经具有绿粉双拼风格，完美延续项目调性。
+                });
+            }
+            
+            // 增强粉色绿色氛围：点击输入框时出现微妙光晕(可选)
+            const allInputs = document.querySelectorAll('input');
+            allInputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.style.transform = 'scale(1.01)';
+                    setTimeout(() => {
+                        if (this.parentElement) this.parentElement.style.transform = '';
+                    }, 180);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
+```

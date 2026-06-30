@@ -1,0 +1,143 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>拾光笔记 - 我的</title>
+    <style>
+        :root { 
+            --bg-color: #F9FBF9; /* 温暖的米白背景 */
+            --card-bg: #FFFFFF; 
+            --primary-color: #52C4A0; /* 温暖的原木/琥珀色 */
+            --primary-dark: #52C4A0; 
+            --accent-color: #FFB7B2; /* 浅沙色点缀 */
+            --text-main: #3D4A5C; /* 偏暖的深灰文字 */
+            --text-sub: #9AA5B4; 
+            --shadow: 0 4px 12px rgba(62, 58, 54, 0.04); /* 极淡的阴影 */
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, "PingFang SC", sans-serif; background: var(--bg-color); color: var(--text-main); padding-bottom: 90px; line-height: 1.6;}
+        
+        /* 顶部用户信息卡 (去掉了生硬的渐变) */
+        .user-header { background: var(--card-bg); padding: 40px 20px 20px; display: flex; align-items: center; gap: 15px; }
+        .user-avatar { width: 60px; height: 60px; background: var(--primary-color); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #fff; font-size: 20px; font-weight: bold; }
+        .user-info h2 { font-size: 20px; margin-bottom: 4px; color: var(--text-main); }
+        .user-info p { font-size: 13px; color: var(--text-sub); }
+
+        /* 【重构】数据与班级融合面板 */
+        .stats-row { 
+            display: flex; margin: 0 16px 15px; background: var(--card-bg); border-radius: 16px; 
+            padding: 20px 0; box-shadow: var(--shadow); text-align: center; position: relative; z-index: 10;
+        }
+        .stat-item { flex: 1; border-right: 1px dashed #eee; cursor: pointer; transition: background 0.2s;}
+        .stat-item:last-child { border-right: none; }
+        .stat-item:active { background: rgba(82, 196, 160, 0.05); }
+        .stat-item h3 { font-size: 20px; color: var(--primary-dark); margin-bottom: 4px; font-weight: 700;}
+        .stat-item p { font-size: 12px; color: var(--text-sub); }
+
+        /* 公开笔记管理入口 */
+        .public-note-card { 
+            margin: 0 16px 15px; background: linear-gradient(135deg, rgba(82, 196, 160,0.1), rgba(255, 183, 178,0.1)); 
+            border-radius: 16px; padding: 18px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: transform 0.2s;
+        }
+        .public-note-card:active { transform: scale(0.98); }
+        .pnc-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .pnc-desc { font-size: 12px; color: var(--text-sub); }
+        .pnc-arrow { color: var(--primary-dark); font-size: 14px; font-weight: 600; }
+
+        /* 菜单列表 */
+        .menu-group { margin: 0 16px 15px; background: var(--card-bg); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+        .menu-item { padding: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.03); cursor: pointer; transition: background 0.2s; }
+        .menu-item:active { background: rgba(82, 196, 160, 0.05); }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item span { font-size: 15px; }
+        .menu-item .arrow { color: #ccc; font-size: 14px; }
+
+        .logout-btn { margin: 30px 16px; height: 48px; background: #fff; border: none; border-radius: 16px; color: #F5A098; font-size: 15px; font-weight: 500; box-shadow: var(--shadow); width: calc(100% - 32px); cursor: pointer; transition: transform 0.2s; }
+        .logout-btn:active { transform: scale(0.98); }
+
+        /* 底部全局导航栏 */
+        .bottom-nav { 
+            position: fixed; bottom: 0; left: 0; right: 0; height: 70px; 
+            background: rgba(249, 251, 249, 0.95); backdrop-filter: blur(10px); 
+            display: flex; justify-content: space-around; align-items: center; 
+            border-top: 1px solid rgba(0,0,0,0.03); padding-bottom: env(safe-area-inset-bottom); z-index: 20; 
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--text-sub); cursor: pointer; transition: all 0.2s; position: relative;}
+        .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
+        .nav-item.active { color: var(--primary-dark); transform: translateY(-2px); }
+        .msg-dot { position: absolute; top: -2px; right: -6px; width: 8px; height: 8px; background: #F5A098; border-radius: 50%; }
+    </style>
+</head>
+<body>
+    <!-- 顶部用户信息 -->
+    <div class="user-header">
+        <div class="user-avatar" onclick="location.href='personal.html'">林</div>
+        <div class="user-info">
+            <h2>林同学</h2>
+            <p>计算机科学与技术 · 2022级</p>
+        </div>
+    </div>
+
+    <!-- 【重构】数据与班级融合面板 -->
+    <div class="stats-row">
+        <div class="stat-item" onclick="location.href='notes.html'">
+            <h3>128</h3>
+            <p>笔记总数</p>
+        </div>
+        <div class="stat-item" onclick="location.href='notes.html'">
+            <h3>45</h3>
+            <p>⭐ 我的收藏</p>
+        </div>
+        <div class="stat-item" onclick="location.href='class.html'">
+            <h3>32</h3>
+            <p>🏫 我的班级</p>
+        </div>
+    </div>
+
+    <!-- 公开笔记管理入口 -->
+    <div class="public-note-card" onclick="location.href='plaza.html'">
+        <div>
+            <div class="pnc-title">🌟 我的公开笔记</div>
+            <div class="pnc-desc">已发布 3 篇，获得 45 次收藏</div>
+        </div>
+        <div class="pnc-arrow">管理 ›</div>
+    </div>
+
+    <!-- 核心功能菜单 -->
+    <div class="menu-group">
+        <div class="menu-item" onclick="location.href='messages.html'"><span>💬 消息与答疑</span><span class="arrow">›</span></div>
+        <div class="menu-item" onclick="alert('OCR识别记录功能开发中')"><span>📷 OCR 识别记录</span><span class="arrow">›</span></div>
+        <div class="menu-item" onclick="alert('导出功能开发中')"><span>📤 导出记录</span><span class="arrow">›</span></div>
+    </div>
+
+    <!-- 系统设置菜单 -->
+    <div class="menu-group">
+        <div class="menu-item" onclick="location.href='personal.html'"><span>⚙️ 账号与安全</span><span class="arrow">›</span></div>
+        <div class="menu-item" onclick="alert('帮助与反馈功能开发中')"><span>💡 帮助与反馈</span><span class="arrow">›</span></div>
+    </div>
+
+    <button class="logout-btn" onclick="location.href='login.html'">退出登录</button>
+
+    <!-- 底部全局导航 -->
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="location.href='index.html'">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>首页</span>
+        </div>
+        <div class="nav-item" onclick="location.href='notes.html'">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            <span>笔记</span>
+        </div>
+        <div class="nav-item" onclick="location.href='messages.html'">
+            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+            <span>消息</span>
+            <div class="msg-dot"></div>
+        </div>
+        <div class="nav-item active">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            <span>我的</span>
+        </div>
+    </div>
+</body>
+</html>

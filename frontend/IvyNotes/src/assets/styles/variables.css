@@ -1,0 +1,25 @@
+﻿/* ========================================
+   IvyNotes 学生端配色 — 春日薄荷粉
+   ======================================== */
+:root {
+  --primary: #52C4A0;
+  --primary-light: rgba(82, 196, 160, 0.1);
+  --accent: #FFB7B2;
+  --accent-deep: #F5A098;
+  --bg: #F9FBF9;
+  --card: #FFFFFF;
+  --text: #3D4A5C;
+  --sub: #9AA5B4;
+  --shadow: 0 4px 15px rgba(82, 196, 160, 0.08);
+  --radius: 14px;
+}
+
+/* 教师端配色（在 teacher 路由下覆盖）*/
+.teacher-theme {
+  --primary: #3A8F8F;
+  --primary-light: rgba(58, 143, 143, 0.1);
+  --accent: #F0A050;
+  --accent-deep: #D4853A;
+  --bg: #F4F7F9;
+  --shadow: 0 2px 12px rgba(58, 143, 143, 0.08);
+}

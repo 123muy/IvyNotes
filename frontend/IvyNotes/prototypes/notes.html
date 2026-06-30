@@ -1,0 +1,491 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>春藤笔记 - 我的笔记</title>
+    <style>
+        /* 春藤双拼配色：薄荷绿主导 + 樱花粉点缀 */
+        :root { 
+            --bg-color: #F9FBF9;           /* 背景：微绿柔光白 */
+            --card-bg: #FFFFFF;
+            --primary-green: #52C4A0;      /* 主色：清新薄荷绿 */
+            --green-light: #7ED4B8;
+            --accent-pink: #FFB7B2;         /* 辅色：樱花粉 */
+            --pink-deep: #F5A098;
+            --text-main: #3D4A5C;
+            --text-sub: #9AA5B4;
+            --shadow: 0 2px 12px rgba(82, 196, 160, 0.08);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            font-family: -apple-system, "PingFang SC", sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-main); 
+            padding-bottom: 90px; 
+            line-height: 1.5;
+        }
+        
+        /* 头部 */
+        .header { 
+            padding: 20px 20px 10px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .header h2 { 
+            font-size: 22px; 
+            font-weight: 700; 
+            color: var(--primary-green);
+        }
+        .header span { font-size: 14px; color: var(--text-sub); }
+        
+        /* 顶部搜索与筛选 */
+        .top-bar { 
+            display: flex; 
+            gap: 12px; 
+            padding: 0 16px 15px; 
+            align-items: center; 
+        }
+        .search-bar { 
+            flex: 1; 
+            height: 44px; 
+            background: var(--card-bg); 
+            border-radius: 24px; 
+            display: flex; 
+            align-items: center; 
+            padding: 0 16px; 
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(82, 196, 160, 0.12);
+        }
+        .search-bar input { 
+            border: none; 
+            outline: none; 
+            flex: 1; 
+            font-size: 14px; 
+            background: transparent; 
+            color: var(--text-main);
+        }
+        .search-bar input::placeholder { color: var(--text-sub); }
+        
+        .filter-trigger { 
+            width: 44px; 
+            height: 44px; 
+            background: var(--card-bg); 
+            border-radius: 50%; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            box-shadow: var(--shadow);
+            cursor: pointer; 
+            transition: all 0.2s; 
+            position: relative;
+            border: 1px solid rgba(82, 196, 160, 0.12);
+        }
+        .filter-trigger svg { fill: var(--text-sub); width: 20px; height: 20px; }
+        .filter-trigger.active { background: var(--primary-green); }
+        .filter-trigger.active svg { fill: #fff; }
+        
+        .trigger-dot { 
+            position: absolute; 
+            top: 6px; 
+            right: 6px; 
+            width: 8px; 
+            height: 8px; 
+            background: var(--pink-deep); 
+            border-radius: 50%; 
+            border: 2px solid var(--card-bg); 
+            display: none;
+        }
+        .filter-trigger.has-filter .trigger-dot { display: block; }
+        
+        /* 下拉筛选面板 */
+        .dropdown-mask { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0; 
+            z-index: 30; 
+            opacity: 0; 
+            visibility: hidden; 
+            transition: all 0.3s ease; 
+        }
+        .dropdown-panel { 
+            position: absolute; 
+            top: 100px; 
+            left: 16px; 
+            right: 16px; 
+            background: rgba(255,255,255,0.96); 
+            backdrop-filter: blur(15px); 
+            border-radius: 24px; 
+            padding: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            transform: translateY(-10px); 
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .dropdown-mask.show { opacity: 1; visibility: visible; }
+        .dropdown-mask.show .dropdown-panel { transform: translateY(0); }
+        
+        .panel-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 18px; 
+        }
+        .panel-title { 
+            font-size: 15px; 
+            font-weight: 600; 
+            color: var(--text-main); 
+        }
+        .panel-reset { 
+            font-size: 12px; 
+            color: var(--pink-deep); 
+            cursor: pointer; 
+            padding: 4px 8px;
+            border-radius: 16px;
+        }
+        .panel-reset:active { background: rgba(240, 160, 150, 0.1); }
+        
+        .filter-group { margin-bottom: 20px; }
+        .filter-group:last-child { margin-bottom: 0; }
+        .group-label { 
+            font-size: 12px; 
+            color: var(--text-sub); 
+            margin-bottom: 10px; 
+            font-weight: 500;
+        }
+        
+        .tag-row { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+        }
+        
+        .tag-btn { 
+            padding: 7px 16px; 
+            border-radius: 24px; 
+            font-size: 12px; 
+            background: #F0F4F2; 
+            color: var(--text-sub); 
+            white-space: nowrap; 
+            cursor: pointer; 
+            border: none; 
+            transition: all 0.2s ease;
+        }
+        .tag-btn.active { 
+            background: var(--primary-green); 
+            color: #fff; 
+            box-shadow: 0 4px 10px rgba(82, 196, 160, 0.2);
+        }
+        
+        /* 笔记列表 */
+        .container { padding: 0 16px; }
+        .note-item { 
+            background: var(--card-bg); 
+            border-radius: 18px; 
+            padding: 16px; 
+            margin-bottom: 12px; 
+            box-shadow: var(--shadow); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            border: 1px solid rgba(82, 196, 160, 0.06);
+        }
+        .note-item.hidden { display: none; }
+        .note-item:active { transform: scale(0.98); background: #FEFEFE; }
+        .note-info { flex: 1; margin-right: 12px; }
+        .note-title { 
+            font-size: 16px; 
+            font-weight: 600; 
+            margin-bottom: 6px; 
+            color: var(--text-main);
+        }
+        .note-desc { 
+            font-size: 13px; 
+            color: var(--text-sub); 
+            margin-bottom: 10px; 
+            display: -webkit-box; 
+            -webkit-line-clamp: 2; 
+            line-clamp: 2; 
+            -webkit-box-orient: vertical; 
+            overflow: hidden;
+        }
+        .note-meta { 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-size: 11px; 
+            color: var(--text-sub); 
+            flex-wrap: wrap;
+        }
+        .tag { 
+            display: inline-block; 
+            padding: 3px 10px; 
+            border-radius: 20px; 
+            font-size: 11px; 
+            font-weight: 500; 
+            background: rgba(82, 196, 160, 0.1); 
+            color: var(--primary-green); 
+        }
+        .tag.pink { 
+            background: rgba(255, 183, 178, 0.2); 
+            color: var(--pink-deep); 
+        }
+        .star { 
+            font-size: 22px; 
+            color: #D4DED9; 
+            cursor: pointer; 
+            transition: color 0.2s; 
+            margin-top: -2px;
+        }
+        .star.active { color: #F5A098; }
+        
+        /* 底部导航 */
+        .bottom-nav { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            right: 0; 
+            height: 70px; 
+            background: rgba(255, 255, 255, 0.96); 
+            backdrop-filter: blur(10px); 
+            display: flex; 
+            justify-content: space-around; 
+            align-items: center; 
+            border-top: 1px solid rgba(82, 196, 160, 0.1); 
+            padding-bottom: env(safe-area-inset-bottom); 
+            z-index: 20; 
+        }
+        .nav-item { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 3px; 
+            font-size: 10px; 
+            color: var(--text-sub); 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            position: relative;
+        }
+        .nav-item svg { width: 22px; height: 22px; fill: currentColor; }
+        .nav-item.active { color: var(--primary-green); transform: translateY(-2px); }
+        .msg-dot { 
+            position: absolute; 
+            top: -2px; 
+            right: -6px; 
+            width: 8px; 
+            height: 8px; 
+            background: var(--accent-pink); 
+            border-radius: 50%; 
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>📝 我的笔记</h2>
+        <span>共 5 篇</span>
+    </div>
+    
+    <!-- 顶部操作栏 -->
+    <div class="top-bar">
+        <div class="search-bar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#9AA5B4"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input type="text" id="searchInput" placeholder="搜索笔记标题或内容...">
+        </div>
+        <div class="filter-trigger" id="filterTrigger">
+            <svg viewBox="0 0 24 24"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>
+            <div class="trigger-dot"></div>
+        </div>
+    </div>
+
+    <!-- 筛选面板 -->
+    <div class="dropdown-mask" id="dropdownMask">
+        <div class="dropdown-panel">
+            <div class="panel-header">
+                <span class="panel-title">快速筛选</span>
+                <span class="panel-reset" id="resetBtn">重置</span>
+            </div>
+            
+            <div class="filter-group">
+                <div class="group-label">🏷️ 按学科</div>
+                <div class="tag-row">
+                    <button class="tag-btn active" data-type="subject" data-value="all">不限</button>
+                    <button class="tag-btn" data-type="subject" data-value="前端">前端</button>
+                    <button class="tag-btn" data-type="subject" data-value="Java">Java</button>
+                    <button class="tag-btn" data-type="subject" data-value="高数">高数</button>
+                    <button class="tag-btn" data-type="subject" data-value="英语四级">英语四级</button>
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <div class="group-label">📌 按属性</div>
+                <div class="tag-row">
+                    <button class="tag-btn active" data-type="attr" data-value="all">不限</button>
+                    <button class="tag-btn" data-type="attr" data-value="学习笔记">学习笔记</button>
+                    <button class="tag-btn" data-type="attr" data-value="错题本">错题本</button>
+                    <button class="tag-btn" data-type="attr" data-value="灵感随笔">灵感随笔</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 笔记列表容器 -->
+    <div class="container" id="notesContainer">
+        <div class="note-item" data-tags="高数,学习笔记" data-title="洛必达法则推导与应用" data-content="详细记录了洛必达法则的使用前提条件">
+            <div class="note-info">
+                <div class="note-title">洛必达法则推导与应用</div>
+                <div class="note-desc">详细记录了洛必达法则的使用前提条件，以及遇到无穷比无穷时的转换技巧。</div>
+                <div class="note-meta"><span>今天 14:30</span><span class="tag">#高数</span><span class="tag pink">#学习笔记</span></div>
+            </div>
+            <div class="star active" onclick="toggleStar(event, this)">★</div>
+        </div>
+        <div class="note-item" data-tags="前端,灵感随笔" data-title="Vue3 Composition API 核心" data-content="对比了 Options API 的痛点">
+            <div class="note-info">
+                <div class="note-title">Vue3 Composition API 核心</div>
+                <div class="note-desc">对比了 Options API 的痛点，总结了 setup 语法糖下 ref 与 reactive 的最佳实践。</div>
+                <div class="note-meta"><span>昨天 20:15</span><span class="tag">#前端</span><span class="tag pink">#灵感随笔</span></div>
+            </div>
+            <div class="star" onclick="toggleStar(event, this)">★</div>
+        </div>
+        <div class="note-item" data-tags="英语四级,错题本" data-title="完形填空易错词组辨析" data-content="整理了近五年真题中反复出现的固定搭配">
+            <div class="note-info">
+                <div class="note-title">完形填空易错词组辨析</div>
+                <div class="note-desc">整理了近五年真题中反复出现的固定搭配，重点标记了容易混淆的介词用法。</div>
+                <div class="note-meta"><span>周三 09:00</span><span class="tag">#英语四级</span><span class="tag pink">#错题本</span></div>
+            </div>
+            <div class="star" onclick="toggleStar(event, this)">★</div>
+        </div>
+        <div class="note-item" data-tags="Java,错题本" data-title="Spring Boot 自动装配原理" data-content="从 @EnableAutoConfiguration 源码入手">
+            <div class="note-info">
+                <div class="note-title">Spring Boot 自动装配原理</div>
+                <div class="note-desc">从 @EnableAutoConfiguration 源码入手，梳理了 spring.factories 文件的加载流程。</div>
+                <div class="note-meta"><span>周一 16:45</span><span class="tag">#Java</span><span class="tag pink">#错题本</span></div>
+            </div>
+            <div class="star active" onclick="toggleStar(event, this)">★</div>
+        </div>
+        <div class="note-item" data-tags="前端,学习笔记" data-title="CSS Grid 布局速查手册" data-content="用图解的方式理清了 grid 布局关系">
+            <div class="note-info">
+                <div class="note-title">CSS Grid 布局速查手册</div>
+                <div class="note-desc">用图解的方式理清了 grid-template-columns 和 area 的关系，告别死记硬背。</div>
+                <div class="note-meta"><span>上周日 11:20</span><span class="tag">#前端</span><span class="tag pink">#学习笔记</span></div>
+            </div>
+            <div class="star" onclick="toggleStar(event, this)">★</div>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="location.href='index.html'">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>首页</span>
+        </div>
+        <div class="nav-item active" onclick="location.href='notes.html'">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            <span>笔记</span>
+        </div>
+        <div class="nav-item" onclick="location.href='messages.html'">
+            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+            <span>消息</span>
+            <div class="msg-dot"></div>
+        </div>
+        <div class="nav-item" onclick="location.href='profile.html'">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            <span>我的</span>
+        </div>
+    </div>
+
+    <script>
+        const trigger = document.getElementById('filterTrigger');
+        const mask = document.getElementById('dropdownMask');
+        const resetBtn = document.getElementById('resetBtn');
+        const filterBtns = document.querySelectorAll('.dropdown-panel .tag-btn');
+        const noteItems = document.querySelectorAll('.note-item');
+        const searchInput = document.getElementById('searchInput');
+
+        let activeFilters = { subject: 'all', attr: 'all' };
+        let searchKeyword = '';
+
+        // 打开/关闭面板
+        trigger.addEventListener('click', () => mask.classList.toggle('show'));
+        mask.addEventListener('click', (e) => { if (e.target === mask) mask.classList.remove('show'); });
+
+        // 标签切换逻辑
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const type = this.dataset.type;
+                const value = this.dataset.value;
+
+                document.querySelectorAll(`.tag-btn[data-type="${type}"]`).forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                activeFilters[type] = value;
+                applyFilters();
+            });
+        });
+
+        // 重置所有条件
+        resetBtn.addEventListener('click', () => {
+            activeFilters = { subject: 'all', attr: 'all' };
+            filterBtns.forEach(b => {
+                b.classList.remove('active');
+                if (b.dataset.value === 'all') b.classList.add('active');
+            });
+            searchKeyword = '';
+            if (searchInput) searchInput.value = '';
+            applyFilters();
+        });
+
+        // 搜索功能
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                searchKeyword = e.target.value.trim().toLowerCase();
+                applyFilters();
+            });
+        }
+
+        // 过滤执行函数
+        function applyFilters() {
+            let hasFilter = false;
+            noteItems.forEach(item => {
+                const tags = item.getAttribute('data-tags').split(',');
+                const title = item.getAttribute('data-title')?.toLowerCase() || '';
+                const content = item.getAttribute('data-content')?.toLowerCase() || '';
+                
+                let show = true;
+
+                // 学科筛选
+                if (activeFilters.subject !== 'all' && !tags.includes(activeFilters.subject)) show = false;
+                // 属性筛选
+                if (activeFilters.attr !== 'all' && !tags.includes(activeFilters.attr)) show = false;
+                // 搜索筛选
+                if (searchKeyword && !title.includes(searchKeyword) && !content.includes(searchKeyword)) show = false;
+
+                if (!show) hasFilter = true;
+                item.classList.toggle('hidden', !show);
+            });
+
+            // 更新触发按钮状态
+            const hasActiveFilter = (activeFilters.subject !== 'all' || activeFilters.attr !== 'all');
+            trigger.classList.toggle('has-filter', hasActiveFilter);
+            trigger.classList.toggle('active', hasActiveFilter);
+        }
+        
+        function toggleStar(e, el) { 
+            e.stopPropagation(); 
+            el.classList.toggle('active'); 
+        }
+
+        // 点击笔记卡片跳转详情
+        noteItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                if (e.target.classList.contains('star')) return;
+                location.href = 'detail.html';
+            });
+        });
+    </script>
+</body>
+</html>
